@@ -53,6 +53,10 @@ test('subscription requires configuration and confirmation before adding a conta
     assert.match(await response.text(), /confirmation link is on its way/i);
     assert.equal(contacts.size, 0);
     assert.equal(sent.length, 1);
+    assert.match(sent[0].html, /Before we set off\./);
+    assert.match(sent[0].html, /Confirm my email/);
+    assert.match(sent[0].html, /This is a signup check, not a journal entry/);
+    assert.match(sent[0].text, /Confirm your email:/);
     const link = sent[0].text.match(/https:\/\/[^\s]+/)[0];
 
     const invalid = new URL(link);
@@ -66,6 +70,9 @@ test('subscription requires configuration and confirmation before adding a conta
     assert.equal(contacts.size, 1);
     assert.equal(sent.length, 2);
     assert.deepEqual(sent[1].to, ['owner@example.com']);
+    assert.match(sent[1].html, /Someone joined the walk\./);
+    assert.match(sent[1].html, /reader@example\.com/);
+    assert.match(sent[1].html, /Open the reader list/);
 
     await worker.fetch(new Request(link), env);
     assert.equal(sent.length, 2, 'repeat confirmation should not notify owner twice');

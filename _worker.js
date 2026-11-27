@@ -11,11 +11,49 @@ const FORM = `<span class="eyebrow fade in" style="justify-content:center;">Lett
     <div class="newsletter-trap" aria-hidden="true"><label for="newsletter-website">Website</label><input id="newsletter-website" name="website" tabindex="-1" autocomplete="off"></div>
   </form>
   <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
-  <p class="mini fade in">One click in your inbox confirms the signup. No diary has been sent yet.</p>`;
+  <p class="mini fade in">One click in your inbox confirms the signup. The letters come when there is something real to share.</p>`;
 
 const ready = env => Boolean(env.RESEND_API_KEY && env.RESEND_SEGMENT_ID && env.NEWSLETTER_FROM && env.NEWSLETTER_OWNER_EMAIL && env.NEWSLETTER_CONFIRM_SECRET && env.TURNSTILE_SITE_KEY && env.TURNSTILE_SECRET_KEY);
 const esc = value => String(value).replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
 const html = (title, detail, status = 200) => new Response(`<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)} | Mounjaro to Kilimanjaro</title><style>body{margin:0;min-height:100vh;display:grid;place-items:center;padding:2rem;box-sizing:border-box;background:#f6f3e9;color:#27352b;font:1.1rem/1.65 Georgia,serif}main{max-width:34rem}h1{font-size:clamp(2rem,6vw,3.4rem);line-height:1.1}a{color:#47683d}a:focus-visible{outline:3px solid #a4762a;outline-offset:5px}</style><main><p>✦ Mounjaro to Kilimanjaro</p><h1>${esc(title)}</h1><p>${esc(detail)}</p><a href="/#join">Back to the story ↗</a></main></html>`, { status, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff', 'referrer-policy': 'no-referrer' } });
+
+function mailFrame({ preheader, label, title, body, actionUrl, actionLabel, aside, footer }) {
+  const action = actionUrl ? `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:26px 0 0;"><tr><td bgcolor="#304d38" style="border-radius:5px;background:#304d38;"><a href="${esc(actionUrl)}" style="display:inline-block;padding:16px 24px;color:#fffdf6;font:700 14px/20px Arial,Helvetica,sans-serif;text-decoration:none;">${esc(actionLabel)} <span aria-hidden="true">↗</span></a></td></tr></table>` : '';
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="x-apple-disable-message-reformatting"><meta name="color-scheme" content="light"><title>${esc(title)} | Mounjaro to Kilimanjaro</title><style>@media(max-width:620px){.outer{padding:16px 10px!important}.card{padding:30px 24px!important}.headline{font-size:36px!important;line-height:1.12!important}.small{padding-left:12px!important;padding-right:12px!important}}</style></head><body style="margin:0;padding:0;background:#e9eee4;color:#29382d;"><div style="display:none;max-height:0;overflow:hidden;opacity:0;mso-hide:all;">${esc(preheader)}</div><table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#e9eee4" style="background:#e9eee4;"><tr><td class="outer" align="center" style="padding:30px 12px;"><table role="presentation" width="600" cellpadding="0" cellspacing="0" style="width:100%;max-width:600px;"><tr><td style="padding:0 4px 17px;border-bottom:1px solid #b9c7b5;color:#47683d;font:700 12px/18px Arial,Helvetica,sans-serif;letter-spacing:1.5px;text-transform:uppercase;">✳ &nbsp;Mounjaro to Kilimanjaro</td></tr><tr><td class="card" bgcolor="#fffdf6" style="padding:40px 44px;background:#fffdf6;border:1px solid #d5decf;border-top:0;border-radius:0 0 8px 8px;"><div style="color:#8d713f;font:700 11px/16px Arial,Helvetica,sans-serif;letter-spacing:2px;text-transform:uppercase;">${esc(label)}</div><h1 class="headline" style="margin:15px 0 22px;color:#29382d;font:normal 44px/1.08 Georgia,'Times New Roman',serif;letter-spacing:-1px;">${esc(title)}</h1><div style="width:42px;height:2px;margin:0 0 23px;background:#b8904e;font-size:0;line-height:0;">&nbsp;</div><div style="color:#344338;font:18px/1.62 Georgia,'Times New Roman',serif;">${body}</div>${action}${aside ? `<p style="margin:25px 0 0;padding-top:17px;border-top:1px solid #d5decf;color:#59685d;font:14px/1.55 Arial,Helvetica,sans-serif;">${aside}</p>` : ''}</td></tr><tr><td class="small" style="padding:22px 28px 0;color:#657366;font:12px/1.6 Arial,Helvetica,sans-serif;text-align:center;">${footer}<br><a href="https://mounjarotokillimanjaro.com/" style="color:#47683d;">mounjarotokillimanjaro.com</a></td></tr></table></td></tr></table></body></html>`;
+}
+
+export function confirmationMail(confirmUrl) {
+  return {
+    subject: 'Confirm your place on the walk',
+    html: mailFrame({
+      preheader: 'One click to join the letters from the long way round.',
+      label: 'Letters from the long way round · one quick check',
+      title: 'Before we set off.',
+      body: '<p style="margin:0 0 17px;">Hello,</p><p style="margin:0 0 17px;">You asked to join my occasional letters. The name began with a rhyme. Monte Roraima is the mountain I hope to walk.</p><p style="margin:0;">Please confirm your email to come along. I will write when there is something real to share.</p>',
+      actionUrl: confirmUrl,
+      actionLabel: 'Confirm my email',
+      aside: 'This link expires in 24 hours. If you did not sign up, you can ignore this email. Your address will not join the list.',
+      footer: 'This is a signup check, not a journal entry.',
+    }),
+    text: `Hello,\n\nYou asked to join my occasional letters from Mounjaro to Kilimanjaro. The name began with a rhyme. Monte Roraima is the mountain I hope to walk.\n\nConfirm your email: ${confirmUrl}\n\nThis link expires in 24 hours. If you did not sign up, ignore this email. Your address will not join the list.\n\nLuana`,
+  };
+}
+
+export function ownerMail(email, segmentId) {
+  return {
+    subject: 'New confirmed newsletter reader',
+    html: mailFrame({
+      preheader: 'A reader confirmed their place on the walk.',
+      label: 'A note for Luana · newsletter signup',
+      title: 'Someone joined the walk.',
+      body: `<p style="margin:0 0 17px;">A reader clicked the confirmation link and is now in your Mounjaro to Kilimanjaro letters segment.</p><p style="margin:0;padding:16px 18px;background:#edf2e8;border-left:3px solid #b8904e;color:#29382d;font:700 16px/1.5 Arial,Helvetica,sans-serif;overflow-wrap:anywhere;"><span style="display:block;margin-bottom:5px;color:#59685d;font:700 10px/15px Arial,Helvetica,sans-serif;letter-spacing:1.5px;text-transform:uppercase;">Confirmed address</span>${esc(email)}</p>`,
+      actionUrl: `https://resend.com/audience?segmentId=${encodeURIComponent(segmentId)}`,
+      actionLabel: 'Open the reader list',
+      footer: 'This is a signup notice, not a newsletter issue.',
+    }),
+    text: `A reader confirmed their signup for Mounjaro to Kilimanjaro.\n\nEmail: ${email}\n\nThey are in your Resend newsletter segment.\n\nOpen the reader list: https://resend.com/audience?segmentId=${encodeURIComponent(segmentId)}`,
+  };
+}
 
 async function resend(env, url, method = 'GET', body) {
   const response = await fetch(url, {
@@ -65,11 +103,7 @@ async function subscribe(request, env) {
   confirm.searchParams.set('email', email);
   confirm.searchParams.set('expires', expires);
   confirm.searchParams.set('signature', await sign(env.NEWSLETTER_CONFIRM_SECRET, email, expires));
-  const result = await resend(env, EMAILS, 'POST', {
-    from: env.NEWSLETTER_FROM, to: [email], subject: 'Confirm your place on the walk',
-    html: `<p>Hello,</p><p>Please confirm that you want occasional letters from Mounjaro to Kilimanjaro.</p><p><a href="${esc(confirm.href)}">Confirm my email</a></p><p>This link expires in 24 hours. If you did not ask for this, you can ignore this email.</p><p>Luana</p>`,
-    text: `Please confirm that you want occasional letters from Mounjaro to Kilimanjaro:\n\n${confirm.href}\n\nThis link expires in 24 hours. If you did not ask for this, ignore this email.`,
-  });
+  const result = await resend(env, EMAILS, 'POST', { from: env.NEWSLETTER_FROM, to: [email], ...confirmationMail(confirm.href) });
   return result.ok
     ? html('Check your inbox', 'A confirmation link is on its way. You will be on the list after you click it.')
     : html('The letter could not leave yet', 'Please try again later. Your address was not added to the list.', 503);
@@ -101,13 +135,10 @@ async function confirm(request, env) {
     }
   }
   if (newlyAdded) {
-    const notice = await resend(env, EMAILS, 'POST', {
-      from: env.NEWSLETTER_FROM, to: [env.NEWSLETTER_OWNER_EMAIL], subject: 'New confirmed newsletter reader',
-      text: `A reader confirmed their signup for Mounjaro to Kilimanjaro.\n\nEmail: ${email}\n\nThey are in your Resend newsletter segment.`,
-    });
+    const notice = await resend(env, EMAILS, 'POST', { from: env.NEWSLETTER_FROM, to: [env.NEWSLETTER_OWNER_EMAIL], ...ownerMail(email, env.RESEND_SEGMENT_ID) });
     if (!notice.ok) console.error('Owner signup notice failed after contact was saved');
   }
-  return html('You are on the list', 'Your email is confirmed. The first letter will arrive when Luana has something to share.');
+  return html('You are on the list', 'Your email is confirmed. A letter will arrive when Luana has something to share.');
 }
 
 export default {
