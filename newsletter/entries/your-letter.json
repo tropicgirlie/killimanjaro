@@ -9,6 +9,7 @@
   "hero": null,
   "greeting": "Dear you,",
   "intro": ["[Write your opening paragraph here.]"],
+  "now": null,
   "showWeight": false,
   "weight": null,
   "mood": null,

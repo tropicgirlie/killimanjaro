@@ -59,6 +59,18 @@
     </td></tr></table>
   </td></tr>
 
+  <!-- Optional postcard from the current place -->
+  {{#now}}
+  <tr><td style="padding-top:12px;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
+    <td class="tile" style="background:#E6C2B4;border-radius:22px;padding:26px 36px;color:#2A2216;">
+      <div class="bold" style="font:13px/20px 'Archivo Black','Arial Black',Arial,sans-serif;letter-spacing:1px;text-transform:uppercase;color:#B9532C;">{{labels.now}}</div>
+      <div class="serif" style="font:italic 28px/34px Fraunces,Georgia,serif;margin-top:8px;">{{place}}</div>
+      {{#activity}}<p class="serif" style="font:17px/26px Fraunces,Georgia,serif;margin:10px 0 0;">{{activity}}</p>{{/activity}}
+    </td></tr></table>
+  </td></tr>
+  {{/now}}
+
   <!-- Log tile (olive, bold numbers) -->
   {{#hasLog}}
   <tr><td style="padding-top:12px;">
