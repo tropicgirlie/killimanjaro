@@ -5,5 +5,9 @@
 .env.*
 newsletter-preview.html
 newsletter/template.html
+newsletter/filled-newsletter.html
+newsletter/template-source.html
+newsletter/template-v1-quiet.html
+newsletter/example.html
 newsletter/entries/*.draft.json
 .wrangler/

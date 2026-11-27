@@ -6,7 +6,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const here = dirname(fileURLToPath(import.meta.url));
-const template = readFileSync(join(here, 'template-source.html'), 'utf8');
+const template = readFileSync(join(here, 'diary-template.mustache'), 'utf8');
 const baseLabels = JSON.parse(readFileSync(join(here, 'labels.json'), 'utf8'));
 
 const fmtChange = n => (n > 0 ? '+' : n < 0 ? '−' : '±') + Math.abs(n).toFixed(1) + ' kg';

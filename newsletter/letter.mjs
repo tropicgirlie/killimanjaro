@@ -33,7 +33,9 @@ try {
     const html = renderEntry(entry);
     if (mode === 'preview') {
       const output = fileURLToPath(new URL('./template.html', import.meta.url));
-      writeFileSync(output, html);
+      for (const name of ['template.html', 'filled-newsletter.html', 'template-source.html', 'template-v1-quiet.html', 'example.html']) {
+        writeFileSync(fileURLToPath(new URL(`./${name}`, import.meta.url)), html);
+      }
       writeFileSync(resolve('newsletter-preview.html'), html);
       console.log(`Rendered newsletter preview written to ${output}`);
     } else {
