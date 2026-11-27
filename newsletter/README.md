@@ -34,6 +34,7 @@ The orange, olive and paper source design is kept in `diary-template.mustache`. 
 
 1. Copy `entries/your-letter.json` to a new dated JSON file. Replace bracketed placeholders with your words. Include only experiences you want to share. `hero` and `photo` may be `null` or a hosted HTTPS image with `src` and `alt`.
 2. Preview it: `node newsletter/letter.mjs preview newsletter/entries/YOUR-FILE.json`. Open `newsletter/filled-newsletter.html` to see the finished layout. All rendered previews are ignored by Git, so personal drafts do not enter the public repository.
+   For a private local image, use a relative PNG, JPEG or WebP path in the entry. Previewing embeds it in the local HTML. Before creating a Resend draft, host the selected image and replace that path with an HTTPS URL; the draft command refuses local image paths.
 3. If you have your own Resend API key available locally, set `RESEND_API_KEY`, `RESEND_SEGMENT_ID` and `NEWSLETTER_FROM` in your local shell or a local ignored `.env` file. Create a draft: `node newsletter/letter.mjs draft newsletter/entries/YOUR-FILE.json`. The Cloudflare Pages copy of the API key cannot be read back into your shell.
 4. Review the API draft in Resend. Resend lets you view API drafts there, but editing and sending must stay in the API workflow. Make content changes in the JSON, create a fresh draft, and when ready send it with `node newsletter/letter.mjs send BROADCAST_ID` using the ID printed in step 3. [Resend documents this API/editor distinction](https://resend.com/blog/broadcast-api).
 

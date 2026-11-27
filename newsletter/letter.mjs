@@ -1,20 +1,38 @@
 import { readFileSync, writeFileSync } from 'node:fs';
-import { basename, resolve } from 'node:path';
+import { basename, dirname, extname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { renderEntry } from './render.mjs';
 
-function loadEntry(path) {
+function loadEntry(path, mode) {
   if (!path || basename(path) === 'example.json') throw new Error('Choose a real letter file, never the fabricated example.');
   const entry = JSON.parse(readFileSync(resolve(path), 'utf8'));
   for (const field of ['subject', 'preheader', 'dateRange', 'place', 'headline', 'greeting', 'signoff']) {
     if (typeof entry[field] !== 'string' || !entry[field].trim() || /\[[^\]]+\]/.test(entry[field])) throw new Error(`Fill in ${field} with your own text.`);
   }
   if (!Array.isArray(entry.intro) || !entry.intro.length || entry.intro.some(p => typeof p !== 'string' || !p.trim() || /\[[^\]]+\]/.test(p))) throw new Error('Write at least one real opening paragraph.');
-  if (entry.hero && (!/^https:\/\//.test(entry.hero.src || '') || !entry.hero.alt)) throw new Error('Use a hosted HTTPS hero image with alt text.');
-  if (entry.photo && (!/^https:\/\//.test(entry.photo.src || '') || !entry.photo.alt)) throw new Error('Use a hosted HTTPS photo with alt text.');
+  for (const name of ['hero', 'photo']) {
+    const image = entry[name];
+    if (!image) continue;
+    if (!image.alt || !image.src) throw new Error(`${name} needs an image source and alt text.`);
+    if (mode === 'draft' && !/^https:\/\//.test(image.src)) throw new Error(`Host the ${name} image at an HTTPS URL before creating a Resend draft.`);
+  }
   const hasPlaceholder = value => typeof value === 'string' ? /\[[^\]]+\]/.test(value) : Array.isArray(value) ? value.some(hasPlaceholder) : value && typeof value === 'object' ? Object.values(value).some(hasPlaceholder) : false;
   if (hasPlaceholder(entry)) throw new Error('Replace every bracketed placeholder before previewing or drafting.');
   return entry;
+}
+
+function withLocalPreviewImages(entry, entryPath) {
+  const preview = structuredClone(entry);
+  const mime = { '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp' };
+  for (const name of ['hero', 'photo']) {
+    const image = preview[name];
+    if (!image || /^https:\/\//.test(image.src)) continue;
+    const path = resolve(dirname(resolve(entryPath)), image.src);
+    const type = mime[extname(path).toLowerCase()];
+    if (!type) throw new Error(`${name} must be a PNG, JPEG or WebP image.`);
+    image.src = `data:${type};base64,${readFileSync(path).toString('base64')}`;
+  }
+  return preview;
 }
 
 async function api(path, body) {
@@ -29,8 +47,8 @@ async function api(path, body) {
 const [mode, arg] = process.argv.slice(2);
 try {
   if (mode === 'preview' || mode === 'draft') {
-    const entry = loadEntry(arg);
-    const html = renderEntry(entry);
+    const entry = loadEntry(arg, mode);
+    const html = renderEntry(mode === 'preview' ? withLocalPreviewImages(entry, arg) : entry);
     if (mode === 'preview') {
       const output = fileURLToPath(new URL('./template.html', import.meta.url));
       for (const name of ['template.html', 'filled-newsletter.html', 'template-source.html', 'template-v1-quiet.html', 'example.html']) {
