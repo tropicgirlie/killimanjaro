@@ -1,0 +1,10 @@
+{
+  "subject": "[Your subject]",
+  "preview": "[One sentence shown in the inbox]",
+  "date": "[Date]",
+  "title": "[Your headline]",
+  "greeting": "Dear you,",
+  "paragraphs": ["[Write your first real paragraph here.]"],
+  "image": null,
+  "signoff": "Até a próxima,"
+}
