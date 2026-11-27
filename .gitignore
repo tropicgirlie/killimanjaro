@@ -4,5 +4,6 @@
 .env
 .env.*
 newsletter-preview.html
+newsletter/template.html
 newsletter/entries/*.draft.json
 .wrangler/

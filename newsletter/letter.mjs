@@ -1,5 +1,6 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { basename, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { renderEntry } from './render.mjs';
 
 function loadEntry(path) {
@@ -31,9 +32,10 @@ try {
     const entry = loadEntry(arg);
     const html = renderEntry(entry);
     if (mode === 'preview') {
-      const output = resolve('newsletter-preview.html');
+      const output = fileURLToPath(new URL('./template.html', import.meta.url));
       writeFileSync(output, html);
-      console.log(`Preview written to ${output}`);
+      writeFileSync(resolve('newsletter-preview.html'), html);
+      console.log(`Rendered newsletter preview written to ${output}`);
     } else {
       if (!process.env.RESEND_SEGMENT_ID || !process.env.NEWSLETTER_FROM) throw new Error('Set RESEND_SEGMENT_ID and NEWSLETTER_FROM.');
       const draft = await api('/broadcasts', { segment_id: process.env.RESEND_SEGMENT_ID, from: process.env.NEWSLETTER_FROM, subject: entry.subject, html });
