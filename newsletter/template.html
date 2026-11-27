@@ -60,6 +60,7 @@
   </td></tr>
 
   <!-- Log tile (olive, bold numbers) -->
+  {{#hasLog}}
   <tr><td style="padding-top:12px;">
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
     <td class="tile" style="background:#5E5424;border-radius:22px;padding:32px 36px;font-family:Arial,Helvetica,sans-serif;color:#F6E7CC;">
@@ -67,36 +68,39 @@
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:14px;">
         <tr>
           {{#weight}}
-          <td class="stack" width="50%" valign="top" style="padding-right:8px;">
+          <td class="stack" width="{{width}}" valign="top" style="padding-right:8px;">
             <div style="background:#E6C2B4;border-radius:16px;padding:18px;color:#3B3517;">
               <div style="font-size:12px;text-transform:uppercase;letter-spacing:1px;">{{labels.weight}}</div>
               <div class="bold" style="font-family:'Archivo Black','Arial Black',Arial,sans-serif;font-size:38px;line-height:44px;margin:4px 0;">{{value}}<span style="font-size:16px;"> kg</span></div>
-              <div style="font-size:13px;line-height:18px;">{{week}} {{labels.thisWeek}}<br>{{total}} {{labels.sinceStart}}</div>
+              {{#week}}<div style="font-size:13px;line-height:18px;">{{week}} {{labels.thisWeek}}</div>{{/week}}
+              {{#total}}<div style="font-size:13px;line-height:18px;">{{total}} {{labels.sinceStart}}</div>{{/total}}
             </div>
           </td>
           {{/weight}}
-          <td class="stack" width="50%" valign="top" style="padding-left:8px;">
+          {{#mood}}<td class="stack" width="50%" valign="top" style="padding-left:8px;">
             <div style="background:#E08A2A;border-radius:16px;padding:18px;color:#2A2216;">
               <div style="font-size:12px;text-transform:uppercase;letter-spacing:1px;">{{labels.mood}}</div>
               <div style="font-size:38px;line-height:44px;margin:4px 0;">{{mood.emoji}}</div>
               <div class="bold" style="font-family:'Archivo Black','Arial Black',Arial,sans-serif;font-size:17px;text-transform:uppercase;">{{mood.word}}</div>
               <div style="font-size:14px;letter-spacing:3px;margin-top:2px;">{{mood.dots}}</div>
             </div>
-          </td>
+          </td>{{/mood}}
         </tr>
       </table>
-      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:10px;">
+      {{#hasStats}}<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:10px;">
         {{#stats}}
         <tr>
           <td style="padding:11px 0;border-bottom:1px solid #7A6F38;font-size:13px;text-transform:uppercase;letter-spacing:1px;color:#E6C2B4;">{{label}}</td>
           <td align="right" style="padding:11px 0;border-bottom:1px solid #7A6F38;font-size:16px;color:#F6E7CC;">{{value}}</td>
         </tr>
         {{/stats}}
-      </table>
+      </table>{{/hasStats}}
     </td></tr></table>
   </td></tr>
+  {{/hasLog}}
 
   <!-- Moved my body tile (blush, pills) -->
+  {{#hasMovement}}
   <tr><td style="padding-top:12px;">
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
     <td class="tile" align="center" style="background:#E6C2B4;border-radius:22px;padding:32px 30px;font-family:Arial,Helvetica,sans-serif;color:#3B3517;">
@@ -109,30 +113,40 @@
         {{#note}}<div class="serif" style="font:italic 15px/21px Fraunces,Georgia,serif;color:#5E5424;margin-top:5px;">{{note}}</div>{{/note}}
       </div>
       {{/exercises}}
-      {{^exercises}}<div class="serif" style="font:italic 17px/25px Fraunces,Georgia,serif;">{{labels.restWeek}}</div>{{/exercises}}
+      {{#movementPlans}}
+      <div style="margin:0 0 10px;text-align:left;background:#F6E7CC;border-radius:16px;padding:13px 17px;">
+        <strong class="bold" style="font:14px/20px 'Archivo Black','Arial Black',Arial,sans-serif;text-transform:uppercase;color:#B9532C;">{{activity}}</strong>
+        {{#note}}<div class="serif" style="font:16px/23px Fraunces,Georgia,serif;margin-top:5px;">{{note}}</div>{{/note}}
+      </div>
+      {{/movementPlans}}
+      {{#restWeek}}<div class="serif" style="font:italic 17px/25px Fraunces,Georgia,serif;">{{labels.restWeek}}</div>{{/restWeek}}
     </td></tr></table>
   </td></tr>
+  {{/hasMovement}}
 
   <!-- Road to Roraima tile (forest, mega number) -->
+  {{#road}}
   <tr><td style="padding-top:12px;">
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
     <td class="tile" style="background:#33391E;border-radius:22px;padding:32px 36px;font-family:Arial,Helvetica,sans-serif;color:#F6E7CC;">
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
         <td valign="top">
           <div class="bold" style="font-family:'Archivo Black','Arial Black',Arial,sans-serif;font-size:13px;letter-spacing:1px;text-transform:uppercase;color:#E8A44C;">⛰ {{labels.road}}</div>
-          <div class="bold mega" style="font-family:'Archivo Black','Arial Black',Arial,sans-serif;font-size:64px;line-height:66px;color:#E8A44C;margin-top:8px;">{{road.percent}}%</div>
-          <div style="font-size:15px;color:#E6C2B4;">{{road.done}} {{labels.of}} {{road.goal}} km</div>
+          {{#progress}}<div class="bold mega" style="font-family:'Archivo Black','Arial Black',Arial,sans-serif;font-size:64px;line-height:66px;color:#E8A44C;margin-top:8px;">{{percent}}%</div>
+          <div style="font-size:15px;color:#E6C2B4;">{{done}} {{labels.of}} {{goal}} km</div>{{/progress}}
+          {{#description}}<div class="serif" style="font:23px/31px Fraunces,Georgia,serif;color:#F6E7CC;margin-top:12px;">{{description}}</div>{{/description}}
         </td>
         <td align="right" valign="top" style="font-size:44px;line-height:44px;">🌙</td>
       </tr></table>
-      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#4C5530;border-radius:999px;margin-top:16px;">
-        <tr><td width="{{road.percent}}%" style="background:#E8A44C;height:12px;border-radius:999px;font-size:0;line-height:0;">&nbsp;</td><td style="font-size:0;line-height:0;">&nbsp;</td></tr>
-      </table>
-      <div style="margin-top:16px;">
+      {{#progress}}<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#4C5530;border-radius:999px;margin-top:16px;">
+        <tr><td width="{{percent}}%" style="background:#E8A44C;height:12px;border-radius:999px;font-size:0;line-height:0;">&nbsp;</td><td style="font-size:0;line-height:0;">&nbsp;</td></tr>
+      </table>{{/progress}}
+      {{#nextMilestone}}<div style="margin-top:16px;">
         <span style="display:inline-block;background:#F6E7CC;color:#33391E;border-radius:999px;padding:9px 18px;font-size:14px;line-height:19px;"><strong>{{labels.next}}:</strong> {{road.nextMilestone}}</span>
-      </div>
+      </div>{{/nextMilestone}}
     </td></tr></table>
   </td></tr>
+  {{/road}}
 
   <!-- Body notes tile (paper) -->
   {{#bodyNotes}}
@@ -146,23 +160,36 @@
   </td></tr>
   {{/bodyNotes}}
 
-  <!-- Win / hard tiles -->
+  <!-- Optional story sections -->
+  {{#sections}}
   <tr><td style="padding-top:12px;">
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
-      <td class="stack" width="50%" valign="top" style="padding-right:6px;">
+    <td class="tile" style="background:#F6E7CC;border-radius:22px;padding:30px 36px;color:#2A2216;">
+      <div class="bold" style="font:13px/20px 'Archivo Black','Arial Black',Arial,sans-serif;letter-spacing:1px;text-transform:uppercase;color:#B9532C;margin-bottom:12px;">{{title}}</div>
+      {{#paragraphs}}<p class="serif" style="margin:0 0 12px;font:17px/27px Fraunces,Georgia,serif;">{{.}}</p>{{/paragraphs}}
+    </td></tr></table>
+  </td></tr>
+  {{/sections}}
+
+  <!-- Win / hard tiles -->
+  {{#hasWinHard}}
+  <tr><td style="padding-top:12px;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
+      {{#win}}<td class="stack" width="{{winWidth}}" valign="top" style="padding-right:6px;">
         <div style="background:#E08A2A;border-radius:22px;padding:24px;color:#2A2216;">
           <div class="bold" style="font-family:'Archivo Black','Arial Black',Arial,sans-serif;font-size:13px;letter-spacing:1px;text-transform:uppercase;">☀︎ {{labels.win}}</div>
           <div class="serif" style="font:18px/26px Fraunces,Georgia,serif;margin-top:8px;">{{win}}</div>
         </div>
-      </td>
-      <td class="stack" width="50%" valign="top" style="padding-left:6px;">
+      </td>{{/win}}
+      {{#hard}}<td class="stack" width="{{hardWidth}}" valign="top" style="padding-left:6px;">
         <div style="background:#5E5424;border-radius:22px;padding:24px;color:#F6E7CC;">
           <div class="bold" style="font-family:'Archivo Black','Arial Black',Arial,sans-serif;font-size:13px;letter-spacing:1px;text-transform:uppercase;color:#E6C2B4;">☁︎ {{labels.hard}}</div>
           <div class="serif" style="font:18px/26px Fraunces,Georgia,serif;margin-top:8px;">{{hard}}</div>
         </div>
-      </td>
+      </td>{{/hard}}
     </tr></table>
   </td></tr>
+  {{/hasWinHard}}
 
   <!-- Photo -->
   {{#photo}}

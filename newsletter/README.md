@@ -28,11 +28,13 @@ Set a secret using `wrangler pages secret put SECRET_NAME --project-name mounjar
 3. Write a subject, preview and letter using only experiences you want to share. Save it as a draft and send yourself a test email.
 4. Review the test on a phone and desktop. When the letter is ready, use Resend's Send or Schedule action. No newsletter has been sent by the signup setup.
 
-## Optional local letter template
+## The designed diary template
 
-1. Copy `entries/your-letter.json` to a new dated JSON file. Replace every bracketed placeholder with your own words. Include only experiences you want to share. `image` may be `null` or a hosted HTTPS image with `src` and `alt`.
-2. Preview it: `node newsletter/letter.mjs preview newsletter/entries/YOUR-FILE.json`. This writes `newsletter-preview.html` in the project root for review.
+The orange, olive and paper design in `template.html` is the newsletter template used by both local previews and Resend drafts. An issue can show a starting weight, a weekly log, movement plans and a route plan independently. Leave unreported measurements and activities out of the entry; the corresponding blocks stay hidden.
+
+1. Copy `entries/your-letter.json` to a new dated JSON file. Replace bracketed placeholders with your words. Include only experiences you want to share. `hero` and `photo` may be `null` or a hosted HTTPS image with `src` and `alt`.
+2. Preview it: `node newsletter/letter.mjs preview newsletter/entries/YOUR-FILE.json`. This writes `newsletter-preview.html` in the project root for review using `template.html`.
 3. If you have your own Resend API key available locally, set `RESEND_API_KEY`, `RESEND_SEGMENT_ID` and `NEWSLETTER_FROM` in your local shell or a local ignored `.env` file. Create a draft: `node newsletter/letter.mjs draft newsletter/entries/YOUR-FILE.json`. The Cloudflare Pages copy of the API key cannot be read back into your shell.
-4. Review the draft in Resend. When ready, send it with `node newsletter/letter.mjs send BROADCAST_ID` using the ID printed in step 3.
+4. Review the API draft in Resend. Resend lets you view API drafts there, but editing and sending must stay in the API workflow. Make content changes in the JSON, create a fresh draft, and when ready send it with `node newsletter/letter.mjs send BROADCAST_ID` using the ID printed in step 3. [Resend documents this API/editor distinction](https://resend.com/blog/broadcast-api).
 
-The old `template.html` and `entries/example.json` remain as visual experiments. The example contains fictional diary and medication details and must never be sent. The new letter format leaves all personal content to you. No broadcast is created or sent during site setup.
+`entries/example.json` contains fictional diary and medication details and must never be sent. The script rejects it. `template-v1-quiet.html` remains an earlier design experiment. No broadcast is created or sent during site setup.
