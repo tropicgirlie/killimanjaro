@@ -10,4 +10,5 @@ newsletter/template-source.html
 newsletter/template-v1-quiet.html
 newsletter/example.html
 newsletter/entries/*.draft.json
+newsletter/saved/
 .wrangler/
