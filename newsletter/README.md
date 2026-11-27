@@ -1,12 +1,14 @@
 # Letters from Mounjaro to Kilimanjaro
 
-The site uses Cloudflare Pages for the signup and Resend for delivery and contact management. A subscriber receives a confirmation email first. Their address joins the Resend segment only after they click the link. Luana then gets an email notification. Resend Broadcasts sends the actual letters and handles unsubscribe links.
+The site uses Cloudflare Pages for signup and Resend for delivery and contact management. A subscriber receives a confirmation email first. Their address joins the Resend segment only after they click the link. Luana then gets an email notification. Resend Broadcasts sends the actual letters and handles unsubscribe links.
+
+**Live status (27 November 2026):** The domain is verified in Resend, the signup form is live, and a real signup with `luanagbc@gmail.com` completed the confirmation, segment membership and owner notification. The API key and Turnstile secret are stored only as encrypted Cloudflare Pages production secrets.
 
 ## One-time setup
 
 1. In Resend, add and verify `mounjarotokillimanjaro.com` as a sending domain. Add the DNS records it provides in Cloudflare.
 2. Create a Resend segment called `Mounjaro to Kilimanjaro letters` and a Full access API key. Resend's Sending access key cannot manage contacts or segments, which this signup flow needs.
-3. Create a Cloudflare Turnstile widget allowing `mounjarotokillimanjaro.com` and `www.mounjarotokillimanjaro.com`, then set these Cloudflare Pages production secrets for project `mounjarotokillimanjaro`:
+3. Create a Cloudflare Turnstile widget allowing `mounjarotokillimanjaro.com` (this also covers `www`), then set these Cloudflare Pages production secrets for project `mounjarotokillimanjaro`:
    - `RESEND_API_KEY`: the Resend API key.
    - `RESEND_SEGMENT_ID`: the segment ID.
    - `NEWSLETTER_FROM`: e.g. `Luana <letters@mounjarotokillimanjaro.com>` (the domain must be verified).
@@ -19,11 +21,18 @@ The site uses Cloudflare Pages for the signup and Resend for delivery and contac
 
 Set a secret using `wrangler pages secret put SECRET_NAME --project-name mounjarotokillimanjaro`. Do not put secrets in Git or in `index.html`.
 
-## Write and send a letter
+## Write and send a letter in Resend
+
+1. Open [Resend Broadcasts](https://resend.com/broadcasts) and create a broadcast.
+2. Choose the **Mounjaro to Kilimanjaro letters** segment as the audience. Set the sender to `Luana <letters@mounjarotokillimanjaro.com>`.
+3. Write a subject, preview and letter using only experiences you want to share. Save it as a draft and send yourself a test email.
+4. Review the test on a phone and desktop. When the letter is ready, use Resend's Send or Schedule action. No newsletter has been sent by the signup setup.
+
+## Optional local letter template
 
 1. Copy `entries/your-letter.json` to a new dated JSON file. Replace every bracketed placeholder with your own words. Include only experiences you want to share. `image` may be `null` or a hosted HTTPS image with `src` and `alt`.
 2. Preview it: `node newsletter/letter.mjs preview newsletter/entries/YOUR-FILE.json`. This writes `newsletter-preview.html` in the project root for review.
-3. Set `RESEND_API_KEY`, `RESEND_SEGMENT_ID` and `NEWSLETTER_FROM` in your local shell or a local ignored `.env` file. Create a draft: `node newsletter/letter.mjs draft newsletter/entries/YOUR-FILE.json`.
+3. If you have your own Resend API key available locally, set `RESEND_API_KEY`, `RESEND_SEGMENT_ID` and `NEWSLETTER_FROM` in your local shell or a local ignored `.env` file. Create a draft: `node newsletter/letter.mjs draft newsletter/entries/YOUR-FILE.json`. The Cloudflare Pages copy of the API key cannot be read back into your shell.
 4. Review the draft in Resend. When ready, send it with `node newsletter/letter.mjs send BROADCAST_ID` using the ID printed in step 3.
 
 The old `template.html` and `entries/example.json` remain as visual experiments. The example contains fictional diary and medication details and must never be sent. The new letter format leaves all personal content to you. No broadcast is created or sent during site setup.
